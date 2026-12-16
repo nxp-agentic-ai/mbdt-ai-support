@@ -7,7 +7,8 @@ resource hierarchy, the initialize-then-convert runtime pattern, the
 per-group / CTU notification ISR wiring, and the external-config-tool
 dependencies. The behavioral model is expected to hold cross-family
 (S32K3); exact enum labels and board-init
-symbols may differ per family and are verified only on S32K3. Sections run in order: *what ADC is* -> *block model* ->
+symbols may differ per family and are verified only on S32K3 (RTD,
+MATLAB R2026a). Sections run in order: *what ADC is* -> *block model* ->
 *config tool* -> *board init* -> *buffer setup* -> *runtime* ->
 *interrupts*, then correlation matrix, troubleshooting, and guardrails.
 
@@ -371,7 +372,7 @@ Code      : Adc_Init(&Adc_Config);
 AUTOSAR standard driver (`mode = autosar` in the `.mex`). `Adc_Config` is
 emitted by the code-gen tool from Peripherals -> Adc. Priority 50 is the
 default emitted for the shipped examples -- verify live via
-`get_mbdt_board_init({model})`.
+`mbdt_board_init('get', {model})`.
 
 #### Expected generated C files (ADC)
 
@@ -657,7 +658,7 @@ xref inspection.
   sees `AdcHwUnit_N` and the application group names; the channel list and
   trigger source behind each group live in the config tool.
 - **Board-init component.** Confirm the component name (`Adc`) and
-  header (`Adc.h`) live via `get_mbdt_board_init({model})`.
+  header (`Adc.h`) live via `mbdt_board_init('get', {model})`.
 
 ---
 

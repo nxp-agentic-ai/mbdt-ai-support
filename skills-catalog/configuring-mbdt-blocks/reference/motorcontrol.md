@@ -225,7 +225,7 @@ Code      : MotorControl_Init(&MotorControl_Config);
 
 AUTOSAR standard driver. `MotorControl_Config` is emitted by the
 code-gen tool from Peripherals -> MotorControl. Priority and exact
-config symbol must be verified live via `get_mbdt_board_init(modelName)`
+config symbol must be verified live via `mbdt_board_init('get', modelName)`
 (the MCP tool takes only `modelName` -- do **not** pass a `platform`
 argument) -- do not carry them from memory.
 
@@ -422,7 +422,7 @@ Any context: MotorControl_GetVersionInfo (no instance required)
 | Symptom | Most likely root cause | Fix |
 |---|---|---|
 | `instance` enum = `"No Instances configured"` | Config tool has no MotorControl instance | Open config tool; add instance in Peripherals -> MotorControl |
-| Build links but motor never runs | Missing board-init entry | Verify `MotorControl_Init` via `get_mbdt_board_init` |
+| Build links but motor never runs | Missing board-init entry | Verify `MotorControl_Init` via `mbdt_board_init('get', ...)` |
 | Alignment never completes | AlignmentFinish not called / timing wrong | Add AlignmentFinish block; verify sequencing |
 | `MotorControl_GetVersionInfo` works but other functions fail | `instance` sentinel not resolved | Configure instance in S32CT |
 | Build fails: unresolved `MotorControl_Init` | Missing board-init | Add via `editing-mbdt-board-init`. Never stub. |
@@ -447,7 +447,7 @@ motor-control hardware and support two logical MotorControl instances.
   trigger) or run in separate tasks at different rates -- the CDD is
   re-entrant per instance.
 - Board-init emits one `MotorControl_Init` call per instance; verify both
-  are present via `get_mbdt_board_init(modelName)`.
+  are present via `mbdt_board_init('get', modelName)`.
 
 **Guardrail:** Never share one `instance` selection across blocks that
 belong to different physical motors. Verify the instance-to-block mapping

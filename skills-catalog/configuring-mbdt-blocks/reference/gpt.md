@@ -333,7 +333,7 @@ emitted by the code-gen tool from Peripherals -> Gpt. **GPT initializes
 early (Priority 40), before Adc / Can / Pwm**, because the step and
 profiler timers (INV-2) must be running first. Priority 40 is the default
 emitted for the shipped example -- verify live via
-`get_mbdt_board_init({model})`.
+`mbdt_board_init('get', {model})`.
 
 #### Expected generated C files (GPT)
 
@@ -552,7 +552,7 @@ element names, which include application-chosen channel names.
 - **The backing timer IP is config-tool-owned** (INV-1); on S32K3 every
   shipped GPT example is PIT-backed, STM is schema-supported but unused.
 - **Board-init component.** Confirm the component name (`Gpt`) and
-  header (`Gpt.h`) live via `get_mbdt_board_init({model})`.
+  header (`Gpt.h`) live via `mbdt_board_init('get', {model})`.
 - **Backing timer IP.** A project may use STM or another counter instead
   of PIT, changing the `GptPit_0` -> `GptStm_0` node, the
   `Pit_Ip_Cfg.*` -> `Stm_Ip_Cfg.*` generated file, and the

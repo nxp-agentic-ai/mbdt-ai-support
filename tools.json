@@ -4,7 +4,7 @@
     {
       "name": "set_mbdt_device",
       "title": "Set NXP MBDT target device or custom hardware board on a Simulink model",
-      "description": "Changes the hardware part / MCU / configuration tool on an NXP MBDT Simulink model by driving the Configuration Parameters → Hardware → 'Select Configuration Project Template' dropdown the same way the live dialog does. Works across all NXP MBDT platforms (s32k3) because the dropdown tag, storage, callback, and entries function are looked up at runtime from the platform's codertarget parameter registry XML. Use whenever the user needs to set or change the NXP target (MCU, processor, or custom board) on a Simulink model. Returns a result struct with the previous and selected template text.",
+      "description": "Changes the hardware part / MCU / configuration tool on an NXP MBDT Simulink model by driving the Configuration Parameters -> Hardware -> 'Select Configuration Project Template' dropdown the same way the live dialog does. Works across all NXP MBDT platforms (s32k3) because the dropdown tag, storage, callback, and entries function are looked up at runtime from the platform's codertarget parameter registry XML. Use whenever the user needs to set or change the NXP target (MCU, processor, or custom board) on a Simulink model. Returns a result struct with the previous and selected template text.",
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -52,7 +52,7 @@
         "properties": {
           "platform": {
             "type": "string",
-            "description": "MBDT platform identifier, case-insensitive. Selects the platform whose parameter registry XML is parsed.",
+            "description": "MBDT platform identifier, lowercase (one of the enum values). Selects the platform whose parameter registry XML is parsed.",
             "enum": [
               "s32k3"
             ]
@@ -66,11 +66,11 @@
     {
       "name": "set_mbdt_model_param",
       "title": "Set a Hardware Implementation parameter on an NXP MBDT Simulink model",
-      "description": "Applies a Configuration Parameters value on a Simulink model that targets any NXP MBDT platform, exactly as if the user had opened the Configuration Parameters → Hardware Implementation → Target hardware resources pane and modified the field there. Drives the parameter's MBDT Callback the same way the live dialog does, so any dependent / derived fields stay coherent. Loads the model if it is not already in memory, resolves the active Simulink.ConfigSet internally, discovers the live parameter catalog via detect_mbdt_params(platform), looks up the leaf at group.tag, builds the same utils.HdlgWrapper the live dialog would use, pushes the chosen value into the widget, and fires the leaf's Callback. Supported widget kinds: pushbutton (fire the callback once, selection ignored); combobox / dropdown / popup (selection is a 0-based numeric index or an exact entry label); checkbox (selection is a logical, 0/1, or one of 'on'/'off'/'true'/'false'/'yes'/'no'/'checked'/'unchecked'). Do NOT use this tool to change the target MCU / processor / hardware part / configuration template; use set_mbdt_device for that. The model is changed in memory only; this tool does not save the model. Returns a result struct with modelName, platform, group, tag, widgetType, entries (for dropdowns), selectedIndex (0-based, or [] for pushbuttons), and selectedText ('clicked' for pushbuttons, 'on'/'off' for checkboxes, entry label for dropdowns).",
+      "description": "Applies a Configuration Parameters value on a Simulink model that targets any NXP MBDT platform, exactly as if the user had opened the Configuration Parameters -> Hardware Implementation -> Target hardware resources pane and modified the field there. Drives the parameter's MBDT Callback the same way the live dialog does, so any dependent / derived fields stay coherent. Loads the model if it is not already in memory, resolves the active Simulink.ConfigSet internally, discovers the live parameter catalog via detect_mbdt_params(platform), looks up the leaf at group.tag, builds the same utils.HdlgWrapper the live dialog would use, pushes the chosen value into the widget, and fires the leaf's Callback. Supported widget kinds: pushbutton (fire the callback once, selection ignored); combobox / dropdown / popup (selection is a 0-based numeric index or an exact entry label); checkbox (selection is a logical, 0/1, or one of 'on'/'off'/'true'/'false'/'yes'/'no'/'checked'/'unchecked'). Do NOT use this tool to change the target MCU / processor / hardware part / configuration template; use set_mbdt_device for that. The model is changed in memory only; this tool does not save the model. Returns a result struct with modelName, platform, group, tag, widgetType, entries (for dropdowns), selectedIndex (0-based, or [] for pushbuttons), and selectedText ('clicked' for pushbuttons, 'on'/'off' for checkboxes, entry label for dropdowns).",
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
-        "idempotentHint": true,
+        "idempotentHint": false,
         "openWorldHint": false
       },
       "inputSchema": {
@@ -82,7 +82,7 @@
           },
           "platform": {
             "type": "string",
-            "description": "MBDT platform identifier, case-insensitive. Must match the platform whose parameter catalog contains the (group, tag) being set.",
+            "description": "MBDT platform identifier, lowercase (one of the enum values). Must match the platform whose parameter catalog contains the (group, tag) being set.",
             "enum": [
               "s32k3"
             ]
@@ -150,25 +150,38 @@
       }
     },
     {
-      "name": "get_mbdt_board_init",
-      "title": "Read the Board Initialization sequence of an NXP MBDT Simulink model",
-      "description": "Returns the ordered component initialization sequence that will be emitted into mbdt_board_init.c at build time. Auto-detects the MBDT platform (s32k3) from the model's coder target, reads the live sequence from the in-memory nxp.settings store, and falls back to the platform's gen_default_sequence(hCS) when the model has never been customized. The model is loaded if needed and made the current system; never modified. Returns a struct with modelName, platform, source ('customized' / 'default'), components (struct array with Name, Priority, Enabled, Header cellstr, Code cellstr, Tokens cellstr), and gui_open (true when a Board Initialization AppDesigner figure is currently open against this model). The first component (Name='Skipped', Priority=-Inf, Enabled=false) is a sentinel and is never emitted; iterate from index 2. The optional 'detail' parameter additionally prints a human-readable view of the sequence to stdout so the calling agent can see contents without a follow-up evaluate_matlab_code unfold step: 'summary' (default) prints a compact one-row-per-component table (Index, Priority, Enabled, Name, #Code, #Header) -- cheap on context and enough for structural edits (toggle Enabled, change Priority, add to Header); 'full' prints the summary table plus every component's full Header list and Code cellstr line-by-line -- use when mutating Code contents (insertion, deletion, mid-block splicing); 'component' prints just the Header and Code of the one component named by 'componentName' -- cheapest way to see one component's full contents when the agent already knows which one to edit; 'none' suppresses the print entirely. The returned struct is byte-identical regardless of 'detail' -- it is a print-only side-effect. Use this BEFORE every call to set_mbdt_board_init to discover legal component Names; never carry component names, priorities, or default code from memory.",
+      "name": "mbdt_board_init",
+      "title": "Read or edit the Board Initialization sequence of an NXP MBDT Simulink model",
+      "description": "Reads or edits an NXP MBDT Simulink model's Board Initialization sequence (the ordered list of component init calls emitted into mbdt_board_init.c at build time). Replaces the former get_mbdt_board_init and set_mbdt_board_init tools. All arguments are positional, in the order (action, modelName, componentName, detail, field, valueJson); action and modelName are required, the rest are optional. The required 'action' parameter selects the mode: 'get' (read) or 'set' (edit/insert). Both modes auto-detect the MBDT platform (s32k3) from the model's coder target and read the live sequence from the in-memory nxp.settings store, falling back to the platform's gen_default_sequence(hCS) when the model has never been customized. NOTE: because this single tool can mutate the model when action='set', it is annotated as destructive; action='get' is read-only in practice but shares the tool's annotation. ACTION='get' (read; uses componentName and detail, ignores field and valueJson): the model is loaded if needed and made the current system; never modified. Returns a struct with modelName, platform, source ('customized' / 'default'), components (struct array with Name, Priority, Enabled, Header cellstr, Code cellstr, Tokens cellstr), and gui_open (true when a Board Initialization AppDesigner figure is currently open against this model). The first component (Name='Skipped', Priority=-Inf, Enabled=false) is a sentinel and is never emitted; iterate from index 2. The optional 'detail' parameter additionally prints a human-readable view of the sequence to stdout so the calling agent can see contents without a follow-up evaluate_matlab_code unfold step: 'summary' (default) prints a compact one-row-per-component table (Index, Priority, Enabled, Name, #Code, #Header) -- cheap on context and enough for structural edits (toggle Enabled, change Priority, add to Header); 'full' prints the summary table plus every component's full Header list and Code cellstr line-by-line -- use when mutating Code contents (insertion, deletion, mid-block splicing); 'component' prints just the Header and Code of the one component named by 'componentName' -- cheapest way to see one component's full contents when the agent already knows which one to edit; 'none' suppresses the print entirely. The returned struct is byte-identical regardless of 'detail'. Use action='get' BEFORE every action='set' call to discover legal component Names; never carry component names, priorities, or default code from memory. ACTION='set' (edit/insert; uses componentName, field, valueJson, ignores detail; componentName and field are required): in EDIT mode (field in {Code, Header, Enabled, Priority}) targets ONE existing component identified by componentName and overwrites ONE field of it; every other component, the Skipped sentinel, every Tokens map, and every other field of the targeted component are preserved verbatim. In INSERT mode (field=Insert) APPENDS a brand-new entry, mirroring the Board Initialization GUI's 'Add' button. Two cases: (1) componentName='Custom' (unlimited copies allowed) -- valueJson is {Code:[...] required, Header:[...] optional, Priority:<num|'Inf'> optional default Inf}; (2) any other catalog component such as Messaging/Adc/Gpt -- the name must be in the platform's BoardInitData catalog AND in the model's epcStruct (the configured S32CT/Tresos project), AND not already in the sequence; Code/Header/Tokens come from the catalog (passing them is an error), and valueJson may be '{}' or {Priority:<num|'Inf'>} to override the catalog default. Use action='set' whenever the user asks to edit, add, insert, remove, or replace lines in a component's emitted C code, change its #include list, enable/disable a component, reorder a component by changing its Priority, or add a new initialization block. After every write the sequence is canonicalized: the Skipped sentinel is pinned at index 1, the remaining components are sorted by Priority ascending, and ties on Priority are broken alphabetically by Name. Empty / NaN Priorities are promoted to Inf before sorting. The model is saved with save_system after the edit so the change survives a MATLAB restart. When multiple entries share the name 'Custom', non-Insert edits target the first occurrence in storage order and emit mbdt_board_init:AmbiguousName -- use distinct Priorities for distinct Custom entries you intend to address individually. Returns a struct with modelName, platform, componentName, field, applied=true, and (for Insert) insertedPriority and insertedIndex.",
       "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
         "openWorldHint": false
       },
       "inputSchema": {
         "type": "object",
         "properties": {
+          "action": {
+            "type": "string",
+            "description": "Positional argument 1 (required). Which operation to perform. 'get' reads the sequence and optionally prints it per 'detail' (uses modelName, componentName, detail). 'set' edits or inserts a single component per 'field' and 'valueJson', then canonicalizes and saves the model (uses modelName, componentName, field, valueJson).",
+            "enum": [
+              "get",
+              "set"
+            ]
+          },
           "modelName": {
             "type": "string",
-            "description": "Simulink model name (no extension). Loaded automatically if not already in memory."
+            "description": "Positional argument 2 (required). Simulink model name (no extension). Loaded automatically if not already in memory."
+          },
+          "componentName": {
+            "type": "string",
+            "description": "Positional argument 3 (optional, default empty string). For action='get' with detail='component': the single component to print (e.g. 'Mcu', 'Port', 'Adc'); must match a live Name (raises mbdt_board_init:UnknownComponentName otherwise); required when detail='component', ignored otherwise. For action='set' (required): the component whose field will be overwritten (EDIT mode), exactly as returned by action='get', or, for field='Insert', either 'Custom' (unlimited freeform block) or a catalog component name (Messaging, Adc, Gpt, ...) present in the model's epcStruct and not already in the sequence.",
+            "default": ""
           },
           "detail": {
             "type": "string",
-            "description": "Verbosity of the human-readable view printed to stdout as a side-effect of the call. The returned struct is byte-identical regardless. 'summary' (default) prints a compact one-row-per-component table (Index, Priority, Enabled, Name, #Code, #Header); 'full' prints the summary table plus every component's Header list and Code cellstr line-by-line; 'component' prints just one component's Header + Code (requires 'componentName'); 'none' prints nothing. Pick 'summary' for structural edits, 'full' when about to mutate Code lines and the target component is not yet known, 'component' when the target is known (cheapest), 'none' when the caller has already printed the sequence earlier in the same turn.",
+            "description": "Positional argument 4 (optional, default 'summary'; action='get' only, ignored by action='set'). Verbosity of the human-readable view printed to stdout as a side-effect of the call. The returned struct is byte-identical regardless. 'summary' (default) prints a compact one-row-per-component table (Index, Priority, Enabled, Name, #Code, #Header); 'full' prints the summary table plus every component's Header list and Code cellstr line-by-line; 'component' prints just one component's Header + Code (requires 'componentName'); 'none' prints nothing. Pick 'summary' for structural edits, 'full' when about to mutate Code lines and the target component is not yet known, 'component' when the target is known (cheapest), 'none' when the caller has already printed the sequence earlier in the same turn.",
             "enum": [
               "summary",
               "full",
@@ -177,13 +190,27 @@
             ],
             "default": "summary"
           },
-          "componentName": {
+          "field": {
             "type": "string",
-            "description": "Name of the single component to print when detail='component' (e.g. 'Mcu', 'Port', 'Adc'). Must match one of the Names in the live sequence; raises get_mbdt_board_init:UnknownComponentName otherwise. Required when detail='component'; ignored otherwise. Default is the empty string.",
+            "description": "Positional argument 5 (optional, default empty string; action='set' only, where it is required). Which operation to perform. 'Code' replaces the emitted C body (one string per line). 'Header' replaces the .h include list. 'Enabled' flips the component on/off. 'Priority' changes the component's emit order; after the write the whole sequence is re-sorted ascending by Priority with alphabetical Name tie-break. 'Insert' APPENDS a brand-new entry: componentName='Custom' adds an unlimited freeform block (Code required), any other catalog name (Messaging, Adc, Gpt, ...) adds a catalog component that must be present in the model's epcStruct and not already in the sequence.",
+            "enum": [
+              "Code",
+              "Header",
+              "Enabled",
+              "Priority",
+              "Insert",
+              ""
+            ],
+            "default": ""
+          },
+          "valueJson": {
+            "type": "string",
+            "description": "Positional argument 6 (optional, default empty string; action='set' only). New value for the chosen field, serialized as a string. For field='Code' or field='Header', this MUST be a JSON array of strings, one string per line / per #include (e.g. '[\"Mcu_Init(&Mcu_Config);\",\"/* comment */\"]'). For field='Enabled', pass the literal string 'true' or 'false' (with or without surrounding quotes, case-insensitive). For field='Priority', pass a JSON number (e.g. '5', '-3.5') or the string 'Inf' (with or without surrounding quotes, case-insensitive). Lower priorities are emitted first; Inf is the convention for Custom blocks at the tail. -Inf is reserved for the Skipped sentinel and is rejected for any other component; NaN, non-real, and non-scalar values are also rejected. For field='Insert', pass a JSON OBJECT. If componentName='Custom': {\"Code\":[\"line1\",...] (required), \"Header\":[\"hdr.h\",...] (optional, default []), \"Priority\":37 or \"Inf\" (optional, default Inf)}. If componentName is a catalog name (e.g. 'Messaging', 'Adc'): pass '{}' (or the empty string) for catalog defaults, or {\"Priority\":<num|\"Inf\">} to override the catalog priority -- Code/Header must NOT be passed (they come from the catalog).",
             "default": ""
           }
         },
         "required": [
+          "action",
           "modelName"
         ]
       }
@@ -223,45 +250,6 @@
         "required": [
           "mbdt_toolbox_family",
           "section"
-        ]
-      }
-    },
-    {
-      "name": "set_mbdt_board_init",
-      "title": "Edit one field of one component in the Board Initialization sequence",
-      "description": "Edits or inserts a component in an NXP MBDT Simulink model's Board Initialization sequence (the ordered list of init calls emitted into mbdt_board_init.c at build time). In EDIT mode (field in {Code, Header, Enabled, Priority}): targets ONE existing component identified by componentName and overwrites ONE field of it; every other component, the Skipped sentinel, every Tokens map, and every other field of the targeted component are preserved verbatim. In INSERT mode (field=Insert): APPENDS a brand-new entry, mirroring the Board Initialization GUI's 'Add' button. Two cases: (1) componentName='Custom' (unlimited copies allowed) -- valueJson is {Code:[...] required, Header:[...] optional, Priority:<num|'Inf'> optional default Inf}; (2) any other catalog component such as Messaging/Adc/Gpt -- the name must be in the platform's BoardInitData catalog AND in the model's epcStruct (the configured S32CT/Tresos project), AND not already in the sequence; Code/Header/Tokens come from the catalog (passing them is an error), and valueJson may be '{}' or {Priority:<num|'Inf'>} to override the catalog default. Use this whenever the user asks to edit, add, insert, remove, or replace lines in a component's emitted C code, change its #include list, enable/disable a component, reorder a component by changing its Priority, or add a new initialization block. After every write the sequence is canonicalized: the Skipped sentinel is pinned at index 1, the remaining components are sorted by Priority ascending, and ties on Priority are broken alphabetically by Name. Empty / NaN Priorities are promoted to Inf before sorting. The model is saved with save_system after the edit so the change survives a MATLAB restart. Typical workflow: call get_mbdt_board_init to discover valid component Names and current Code/Header/Priority, then call set_mbdt_board_init with the new value. When multiple entries share the name 'Custom', non-Insert edits target the first occurrence in storage order and emit set_mbdt_board_init:AmbiguousName -- use distinct Priorities for distinct Custom entries you intend to address individually. Returns a struct with modelName, platform, componentName, field, applied=true, and (for Insert) insertedPriority and insertedIndex.",
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "modelName": {
-            "type": "string",
-            "description": "Simulink model name (no extension). Loaded automatically if not already in memory."
-          },
-          "componentName": {
-            "type": "string",
-            "description": "Name of the component whose field will be overwritten, exactly as returned by get_mbdt_board_init (e.g. 'Mcu', 'Port', 'Adc'). Must exist in the current sequence."
-          },
-          "field": {
-            "type": "string",
-            "description": "Which operation to perform. 'Code' replaces the emitted C body (one string per line). 'Header' replaces the .h include list. 'Enabled' flips the component on/off. 'Priority' changes the component's emit order; after the write the whole sequence is re-sorted ascending by Priority with alphabetical Name tie-break. 'Insert' APPENDS a brand-new entry: componentName='Custom' adds an unlimited freeform block (Code required), any other catalog name (Messaging, Adc, Gpt, ...) adds a catalog component that must be present in the model's epcStruct and not already in the sequence.",
-            "enum": ["Code", "Header", "Enabled", "Priority", "Insert"]
-          },
-          "valueJson": {
-            "type": "string",
-            "description": "New value for the chosen field, serialized as a string. For field='Code' or field='Header', this MUST be a JSON array of strings, one string per line / per #include (e.g. '[\"Mcu_Init(&Mcu_Config);\",\"/* comment */\"]'). For field='Enabled', pass the literal string 'true' or 'false' (with or without surrounding quotes, case-insensitive). For field='Priority', pass a JSON number (e.g. '5', '-3.5') or the string 'Inf' (with or without surrounding quotes, case-insensitive). Lower priorities are emitted first; Inf is the convention for Custom blocks at the tail. -Inf is reserved for the Skipped sentinel and is rejected for any other component; NaN, non-real, and non-scalar values are also rejected. For field='Insert', pass a JSON OBJECT. If componentName='Custom': {\"Code\":[\"line1\",...] (required), \"Header\":[\"hdr.h\",...] (optional, default []), \"Priority\":37 or \"Inf\" (optional, default Inf)}. If componentName is a catalog name (e.g. 'Messaging', 'Adc'): pass '{}' for catalog defaults, or {\"Priority\":<num|\"Inf\">} to override the catalog priority -- Code/Header must NOT be passed (they come from the catalog)."
-          }
-        },
-        "required": [
-          "modelName",
-          "componentName",
-          "field",
-          "valueJson"
         ]
       }
     }
@@ -308,30 +296,14 @@
         ]
       }
     },
-    "get_mbdt_board_init": {
-      "function": "get_mbdt_board_init",
+    "mbdt_board_init": {
+      "function": "mbdt_board_init",
       "input": {
         "order": [
-          "modelName",
-          "detail",
-          "componentName"
-        ],
-        "nameValue": [
-          "detail",
-          "componentName"
-        ],
-        "nameValueNames": {
-          "detail": "Detail",
-          "componentName": "ComponentName"
-        }
-      }
-    },
-    "set_mbdt_board_init": {
-      "function": "set_mbdt_board_init",
-      "input": {
-        "order": [
+          "action",
           "modelName",
           "componentName",
+          "detail",
           "field",
           "valueJson"
         ]

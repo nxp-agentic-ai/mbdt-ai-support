@@ -205,7 +205,7 @@ One `IcuHwInterruptConfigList_{K}` entry per active HW channel with
 ### 4.5 Board initialization (Simulink model)
 
 ```
-Component : Icu             <- as returned by get_mbdt_board_init
+Component : Icu             <- as returned by mbdt_board_init('get', ...)
 Priority  : 110             <- priority relative to sibling components
 Enabled   : true
 Header    : #include "Icu.h"
@@ -397,7 +397,7 @@ config-tool symbol and `irqHandlers` -> callback never runs.
 - **Cross-family portability.** Behavioral model holds; exact board-
   init component name/header, measurement-mode enum labels, and
   HW-channel identifier grammar may differ. Confirm with
-  `get_mbdt_board_init({model})` and the family's shipped ICU
+  `mbdt_board_init('get', {model})` and the family's shipped ICU
   examples.
 
 ---

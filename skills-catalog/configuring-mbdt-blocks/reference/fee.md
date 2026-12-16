@@ -5,7 +5,7 @@ Retrieval-optimized reference for AI agents configuring the Fee
 model. Covers the `Fee` block (`MaskType = s32k3_fee`), the full
 `api_func` surface, resource enum structure (block name, cluster group),
 the job-queue / main-function polling pattern, and external-config-tool
-dependencies.
+dependencies. Verified on S32K3 (RTD, MATLAB R2026a).
 
 Fee is an **AUTOSAR-aligned flash-emulation driver**: it provides
 non-volatile data storage over internal flash without exposing raw flash
@@ -128,7 +128,7 @@ no resource; all operations that address a specific block require a valid
 
 ### 2.5 Port signatures per `api_func`
 
-Input and output port data types verified live on S32K3.
+Input and output port data types verified live on S32K3 (R2026a).
 Read from block ports after setting `api_func`; never assume.
 
 | `api_func` | Inputs | Outputs |
@@ -210,7 +210,7 @@ Header    : #include "Fee.h"
 Code      : Fee_Init(NULL);
 ```
 
-Verify Priority and header live via `get_mbdt_board_init(modelName)`.
+Verify Priority and header live via `mbdt_board_init('get', modelName)`.
 **Fls must be initialized before Fee** (INV-FEE-1); wrong ordering
 causes `Fee_Init` to fail silently.
 
@@ -363,7 +363,8 @@ managed by the Fls driver and do not require a user-added
 - **S32K3:** Internal flash organized in sectors; Fee emulates EEPROM in
   a flash partition separate from code flash. Fls `type_id` is typically
   `Fls_43_INFLS`; Fee `type_id` is `Fee`. Verify via
-  `nxp_s32ct_inspect(kind='instances')`. `MaskType = s32k3_fee`. 
+  `nxp_s32ct_inspect(kind='instances')`. `MaskType = s32k3_fee`. Verified
+  live on S32K3 (R2026a).
 
 ---
 

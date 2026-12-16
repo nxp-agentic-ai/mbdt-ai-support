@@ -4,7 +4,7 @@ Retrieval-optimized reference for AI agents configuring the `Read_Register`
 and `Write_Register` blocks on any NXP MBDT-targeted Simulink model. Covers
 `MaskType = s32k3_register_read` / `s32k3_register_write`, the `periph` /
 `reg` enums, the `regSize` / `addr` / `descript` parameters, and the
-relationship to the MCU register map. Verified on S32K3.
+relationship to the MCU register map. Verified on S32K3 (RTD, MATLAB R2026a).
 
 `Read_Register` and `Write_Register` are **register-level access blocks**.
 Unlike the generic `DataMemRead` / `DataMemWrite` blocks (which accept
@@ -253,7 +253,8 @@ set_param(blk, 'reg',    'MCR');  % read live
 - **S32K3:** `periph` enum contains 150+ entries covering all S32K3 peripheral
   blocks (ADC, CAN, CMU, CRC, DMA, EMIOS, FLASH, GPT, ICU, LPCMP, LPI2C,
   LPSPI, LPUART, MC_CGM, PIT, SIUL2, STM, SWT, TRGMUX, ...). `MaskType` =
-  `s32k3_register_read` / `s32k3_register_write`.
+  `s32k3_register_read` / `s32k3_register_write`. Verified live on S32K3
+  (R2026a).
 
 ---
 

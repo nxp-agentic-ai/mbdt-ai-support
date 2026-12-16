@@ -235,7 +235,7 @@ Code      : Spi_Init(&Spi_Config);
 
 AUTOSAR standard driver (`mode = autosar` in the `.mex`). `Spi_Config` is
 emitted by the code-gen tool from Peripherals -> Spi. (Priority 70 is the
-default emitted for this example; verify live via `get_mbdt_board_init`.)
+default emitted for this example; verify live via `mbdt_board_init('get', ...)`.)
 
 #### Expected generated C files (SPI)
 
@@ -527,7 +527,7 @@ Hardware wiring (user provides with jumpers):
   notifications, ISR routing through the family handler) is expected to
   hold on other MBDT families. Board-init component name may differ
   (S32K3 uses `Spi` with `#include "Spi.h"`); discover live via
-  `get_mbdt_board_init({model})`.
+  `mbdt_board_init('get', {model})`.
 
 
 ---

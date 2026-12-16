@@ -5,7 +5,7 @@ Retrieval-optimized reference for AI agents configuring the
 model. Covers `MaskType = s32k3_memory_read` / `s32k3_memory_write`, the
 address/offset/pointer-type parameters, the bounds-check flag, and the
 use-cases for direct memory access in generated embedded C. Verified on
-S32K3.
+S32K3 (RTD, MATLAB R2026a).
 
 `DataMemRead` and `DataMemWrite` are **direct memory access blocks**. They
 generate a C pointer dereference (`*(type*)( base + offset )`) into an
@@ -250,6 +250,7 @@ set_param(blk, 'address_check',  'on');
 - **S32K3:** Platform header `S32K3xx.h` defines base-address macros
   (e.g. `IP_ADC_0`, `IP_SIUL2`, `IP_LPUART_0`). Offsets are in the S32K3
   Reference Manual. `MaskType` = `s32k3_memory_read` / `s32k3_memory_write`.
+  Verified live on S32K3 (R2026a).
 
 ---
 

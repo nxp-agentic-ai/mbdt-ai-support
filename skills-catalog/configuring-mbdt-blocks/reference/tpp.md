@@ -158,7 +158,7 @@ Code      : Tpp_Init(&Tpp_Config);
 SPI and DIO must be initialized before the TPP driver. Enforce by
 assigning TPP a numerically higher Priority than the Spi and Dio
 board-init entries. Priority and exact config symbol must be verified
-live via `get_mbdt_board_init(modelName)` -- do not carry them from
+live via `mbdt_board_init('get', modelName)` -- do not carry them from
 memory.
 
 #### Expected generated C files
@@ -310,4 +310,4 @@ ISR-handler block, `api_func` first, never set `text`) are in
   number or change its units.
 - **S32K3 only.** The block is not available on other families.
 - **Initialize SPI and DIO before TPP in board-init.** Verify the order with
-  `get_mbdt_board_init`.
+  `mbdt_board_init('get', ...)`.

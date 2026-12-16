@@ -684,7 +684,7 @@ block in the model.**
 - **LPUART pin assignments vary per board.** `lpuart3_rx/tx` on S32K344-Q257 = `PTE15/PTE16`, but this differs on other packages. Discover from the model's `.mex` via `nxp_s32ct_inspect(kind='pins')`.
 - **Channel-to-LPUART mapping is config-tool-owned.** The block sees only `UartChannel_0/1/2`; which physical LPUART is behind each is `UartChannelId` in the config tool. Do not assume `UartChannel_0` = LPUART0.
 - **Some boards use LPUART for their debug console.** For example, a board may route UART to an on-board USB-serial converter -- verify the pin mapping matches the board schematic before deploying.
-- **Board-init component.** Confirm the component name (`Uart`) and the header (`CDD_Uart.h`) live via `get_mbdt_board_init({model})`; some toolbox versions name the wrapper `Uart_43_LPUART` instead.
+- **Board-init component.** Confirm the component name (`Uart`) and the header (`CDD_Uart.h`) live via `mbdt_board_init('get', {model})`; some toolbox versions name the wrapper `Uart_43_LPUART` instead.
 - **No transceiver init exists for UART.** Unlike CAN (Sec.7 of the CAN reference), UART uses LPUART pins directly -- there is no external transceiver chip requiring GPIO wake-up or a helper C library. If a user asks about "UART transceiver initialization", the answer is "not applicable -- that is a CAN concept".
 
 ---

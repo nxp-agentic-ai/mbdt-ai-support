@@ -7,7 +7,7 @@ Pins-tool / PORT-component / DIO-component three-way relation, how a
 logical channel NAME on the block resolves to a physical pad, how the
 DIO channel VALUE (`DioChannelId`) is calculated on S32K3, and why DIO
 has no `Dio_Init` and no interrupt of its own. Exact enum labels and
-board-init symbols are verified on S32K3.
+board-init symbols are verified on S32K3 (RTD, MATLAB R2026a).
 
 Read the sections in order: they walk from *what DIO is* -> *the block
 model* -> *the Pins/PORT/DIO relation in the config tool* -> *board init*
@@ -323,7 +323,7 @@ Code      : Port_Init(&Port_Config);
 AUTOSAR standard driver (`mode = autosar` in the `.mex`). `Port_Config`
 is emitted by the code-gen tool from Peripherals -> Port. Priority 30 is
 the default emitted for the shipped examples -- verify live via
-`get_mbdt_board_init({model})`. Confirmed: the S32K3 sequence
+`mbdt_board_init('get', {model})`. Confirmed: the S32K3 sequence
 (Mcu 10, BaseNXP 20, **Port 30**, Gpt 40, Adc 50, ...) contains `Port`
 and no `Dio`.
 
@@ -538,7 +538,7 @@ instance body, then apply the formula and cross-check against the Pins
 - **Channel and port labels are application-named** (INV-1). Read them
   live; do not assume a fixed naming scheme.
 - **Board-init component.** Confirm the component name (`Port`) and
-  header (`Port.h`) live via `get_mbdt_board_init({model})`.
+  header (`Port.h`) live via `mbdt_board_init('get', {model})`.
 
 ---
 

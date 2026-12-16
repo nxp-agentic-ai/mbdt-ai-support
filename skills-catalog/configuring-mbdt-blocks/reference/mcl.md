@@ -5,7 +5,7 @@ Retrieval-optimized reference for AI agents configuring the MCL
 Simulink model. Covers the `Mcl` block (`MaskType = s32k3_mcl`),
 the full `api_func` surface (DMA, eMIOS, LCU, TRGMUX), resource
 enum structure, initialization requirements, and external-config-tool
-dependencies. Verified on S32K3. 
+dependencies. Verified on S32K3 (RTD, MATLAB R2026a). 
 
 > **Availability note.** MCL is not a user-facing block on every family.
 > **Always call `get_mbdt_toolbox(family,'blocks')` first.** If no `Mcl`
@@ -258,7 +258,7 @@ Header    : #include "Mcl.h"
 Code      : Mcl_Init(&Mcl_Config);
 ```
 
-Verify Priority and header live via `get_mbdt_board_init(modelName)`.
+Verify Priority and header live via `mbdt_board_init('get', modelName)`.
 
 **Priority ordering constraint (INV-MCL-1):** when eMIOS channels are
 shared between MCL, PWM, and ICU, `Mcl_Init` must execute before
@@ -418,7 +418,7 @@ use `Mcl_SetTrgMuxInput` and `Mcl_SetLcuSync*` functions.
 
 - **S32K3:** eMIOS_0 / eMIOS_1 with Bus_A through Bus_F. LCU_0 / LCU_1
   with logic inputs/outputs. eDMA_0 with logical channels. `MaskType =
-  s32k3_mcl`.
+  s32k3_mcl`. Verified live on S32K3 (R2026a).
 
 ---
 

@@ -346,7 +346,7 @@ Code      : Pwm_Init(&Pwm_Config);
 AUTOSAR standard driver (`mode = autosar` in the `.mex`). `Pwm_Config` is
 emitted by the code-gen tool from Peripherals -> Pwm. Priority 100 is the
 default emitted for the shipped example -- verify live via
-`get_mbdt_board_init({model})`.
+`mbdt_board_init('get', {model})`.
 
 #### Expected generated C files (PWM)
 
@@ -599,7 +599,7 @@ config-tool-owned and visible only via `.mex` xref inspection.
   the family handler, PWM as an ADC trigger source via Mcl). Family-specific differences to
   discover live:
   - board-init component name (`Pwm`) / header (`Pwm.h`) -- via
-    `get_mbdt_board_init({model})`;
+    `mbdt_board_init('get', {model})`;
   - the timer that backs PWM -- other families may use a different timer
     IP than eMIOS, changing the `moduleId` labels and the
     `{IP}_Pwm_Ip_Cfg.*` generated-file name;

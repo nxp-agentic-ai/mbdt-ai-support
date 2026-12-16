@@ -1,6 +1,6 @@
 # NXP MBDT AI Support
 
-[![matlab-mcp-server-badge](https://img.shields.io/badge/MATLAB_MCP_Server-v0.12.0+-orange?logo=mathworks)](https://github.com/matlab/matlab-mcp-core-server) [![matlab-badge](https://img.shields.io/badge/MATLAB-R2024b+-blue?logo=mathworks)](https://www.mathworks.com/products/matlab.html) ![mbdt-badge](https://img.shields.io/badge/-MBDT-green?logo=NXP&logoColor=white&labelColor=grey)
+[![matlab-mcp-server-badge](https://img.shields.io/badge/MATLAB_MCP_Server-v0.17.0+-orange?logo=mathworks)](https://github.com/matlab/matlab-mcp-core-server) [![matlab-badge](https://img.shields.io/badge/MATLAB-R2024b+-blue?logo=mathworks)](https://www.mathworks.com/products/matlab.html) ![mbdt-badge](https://img.shields.io/badge/-MBDT-green?logo=NXP&logoColor=white&labelColor=grey)
 
 Bring AI-assisted development to NXP Model-Based Design Toolbox.
 
@@ -43,7 +43,9 @@ NXP MBDT AI Support extends the MathWorks Simulink Agentic Toolkit with NXP-spec
 | NXP Model-Based Design Toolbox (S32K3) | latest | [Download](https://www.nxp.com/design/design-center/software/automotive-software-and-tools/model-based-design-toolbox-mbdt:MBDT) |
 | AI Agent (MCP compatible) | latest |  Any MCP-compatible agent that can launch a standalone MCP server - such as [Claude Desktop](https://claude.ai/download), [VS Code](https://code.visualstudio.com/), [Cursor](https://www.cursor.com/), or [Goose](https://block.github.io/goose/), among others |
 
+
 > **Note:** The MATLAB MCP Server, the MATLAB Agentic Toolkit, and the Simulink Agentic Toolkit are all delivered by the Agentic Toolkit Installer shipped by MathWorks. If they are not yet installed on the machine, follow [Step 1 - Install the MATLAB MCP Server and the MathWorks Agentic Toolkits](#step-1---install-the-matlab-mcp-server-and-the-mathworks-agentic-toolkits) before attempting to register the NXP MBDT AI Support.
+
 
 > **Note:** NXP Model-Based Design Toolbox is required, and it must match the target MCU family you plan to build for (e.g. install the S32K3 MBDT to target an S32K3 device). 
 
@@ -64,11 +66,12 @@ The guide also walks through the installation of the **Agent Skills catalog** sh
 
 The MATLAB MCP Server and the MATLAB & Simulink Agentic Toolkits are the foundation the NXP MBDT AI Support builds on. **(Skip this step entirely if they are already installed.)**
 
-Follow the official **Automated Setup** for the Simulink Agentic Toolkit and complete the installation as described there: [Install Simulink Agentic Toolkit (Automated Setup)](https://github.com/matlab/simulink-agentic-toolkit#get-started-with-the-simulink-agentic-toolkit). When prompted to select which toolkits to install, choose **both** the MATLAB Agentic Toolkit and the Simulink Agentic Toolkit.
+Follow the official installation of the Simulink Agentic Toolkit, which uses the **Agentic Toolkit Installer**, and complete it as described there: [Install the Simulink Agentic Toolkit](https://github.com/matlab/simulink-agentic-toolkit#install-the-simulink-agentic-toolkit). When prompted to select which toolkits to install, choose **both** the MATLAB Agentic Toolkit and the Simulink Agentic Toolkit.
 
 ### Step 2 - Download, Install & Add the NXP MBDT AI Support to the MATLAB Path
 
-Clone this repository or download the latest **MBDT AI Support** *.mltbx release from the [MBDT AI Support releases](https://github.com/nxp-agentic-ai/mbdt-ai-support/releases/latest), then add it to the MATLAB path by running:
+Download the latest **MBDT AI Support** release from the [MBDT AI Support releases](https://github.com/nxp-agentic-ai/mbdt-ai-support/releases/latest), then add it to the MATLAB path by running:
+
 
 ```matlab
 mbdt_ai_support_path
@@ -86,22 +89,24 @@ Provide the following argument to matlab-mcp-server.exe: [...] --extension-file=
 
 ### Step 3 - Register the MBDT AI Support MCP Tools with the AI Coding Agent
 
-With the MATLAB MCP Server and the Simulink Agentic Toolkit in place, the next step is to register the MBDT AI Support MCP Tools with the AI coding agent. The `nxp.setup.registerAgent` helper generates the required MCP configuration for you: it locates the `matlab-mcp-server.exe` shipped by MathWorks, wires up the `MBDT AI Support` `tools.json` alongside the `Simulink Agentic Toolkit` `tools.json`, and produces the MCP configuration settings for the agent host. You can hand the output of this command to the AI agent and ask it to install the configuration automatically.
+Once the MATLAB MCP Server and the Simulink Agentic Toolkit are in place, the MBDT AI Support MCP Tools must be registered with the AI coding agent. The `nxp.setup.registerAgent` helper automates this process end-to-end: it locates the `matlab-mcp-server.exe` shipped by MathWorks, wires the `MBDT AI Support`'s tools.json alongside the `Simulink Agentic Toolkit`'s tools.json, and updates the agent host's MCP configuration file.
 
-In the MATLAB Command Window, run the command that matches your target AI coding agent:
+In the MATLAB Command Window, execute one of the following commands, depending on the target AI coding agent:
+
+
+- **Goose:**
 
 ```matlab
-nxp.setup.registerAgent("agent","claude")
+nxp.setup.registerAgent("agent","goose")
 ```
+
 
 #### 3.1 - Provide custom arguments to the MATLAB MCP Server
 
-The `nxp.setup.registerAgent` helper accepts an optional `mcp_arguments` parameter, which appends extra command-line arguments to `matlab-mcp-server.exe` on top of the mandatory `--extension-file=...` entries.
-
-> For the full list of supported MATLAB MCP Server arguments, see the [MATLAB MCP Server arguments documentation](https://github.com/matlab/matlab-mcp-core-server/tree/main#arguments).
+The `nxp.setup.registerAgent` helper accepts an optional `mcp_arguments` parameter, which appends extra command-line arguments to `matlab-mcp-server.exe` on top of the mandatory `--extension-file=...` entries. For example, to register the MBDT AI Support with Vero Coder and configure the MATLAB MCP Server to reuse the existing MATLAB session:
 
 ```matlab
-nxp.setup.registerAgent("agent","claude", ...
+nxp.setup.registerAgent("agent","goose", ...
     "mcp_arguments", [ ...
         "--matlab-session-mode=existing"]);
 ```
@@ -208,11 +213,10 @@ The MCP Tools expose live discovery and configuration of NXP MBDT models - they 
 |------|------------------------|
 | `get_mbdt_toolbox` | Inspects an installed NXP MBDT toolbox for a given family and returns the requested `section`: `overview` (install paths and versions), `blocks` (MBDT library blocks with their internal Simulink library paths), `devices` (supported MCU targets and custom-board templates), `examples` (shipped example model names), or `all`. |
 | `detect_mbdt_params` | Returns the full Configuration Parameters catalog (groups, tags, tooltips, widget types) for a given MBDT platform. |
-| `get_mbdt_board_init` | Returns the ordered Board Initialization component sequence emitted into `mbdt_board_init.c` at build time. |
+| `mbdt_board_init` | Reads or edits a model's Board Initialization sequence (emitted into `mbdt_board_init.c` at build time). `action='get'` returns the ordered component sequence and optionally prints it; `action='set'` edits one field (`Code`, `Header`, `Enabled`, or `Priority`) of a component, or inserts a new component (`Insert`). |
 | `set_mbdt_device` | Changes the target MCU / processor / configuration template on a Simulink model targeting NXP MCUs/MPUs. |
 | `set_mbdt_model_param` | Applies a value on any Hardware Implementation parameter of a Simulink model targeting NXP MCUs/MPUs. |
 | `open_mbdt_example` | Copies an MBDT shipped example into a chosen folder and opens its main model in Simulink. |
-| `set_mbdt_board_init` | Edits one field (`Code`, `Header`, `Enabled`, or `Priority`) of a component in the Board Initialization sequence, or inserts a new component (`Insert`). |
 
 ---
 

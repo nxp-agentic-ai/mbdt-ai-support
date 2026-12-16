@@ -684,7 +684,7 @@ Not seen in isolation in the shipped examples, but derivable from Sec.10.2 by re
   - `DioLed1` -- Slave accepted a header (LinIf response OK)
   - `DioLed2` -- Master TX success (Lin_GetStatus == LIN_TX_OK)
 
-- **Cross-family portability:** the split (`Lin` block + `LinIf` block, no `Hardware_Interrupt_Handler`) is expected to hold on other MBDT families. The board-init component name (`Lin_43_LPUART_FLEXIO`) may differ -- e.g. a family without FLEXIO might use `Lin_43_LPUART` alone. Discover live via `get_mbdt_board_init({model})`.
+- **Cross-family portability:** the split (`Lin` block + `LinIf` block, no `Hardware_Interrupt_Handler`) is expected to hold on other MBDT families. The board-init component name (`Lin_43_LPUART_FLEXIO`) may differ -- e.g. a family without FLEXIO might use `Lin_43_LPUART` alone. Discover live via `mbdt_board_init('get', {model})`.
 
 ---
 

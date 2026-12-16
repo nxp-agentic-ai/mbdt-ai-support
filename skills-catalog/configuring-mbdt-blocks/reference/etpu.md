@@ -4,8 +4,8 @@ Retrieval-optimized reference for AI agents configuring the eTPU
 (Enhanced Time Processing Unit) peripheral on NXP MBDT-targeted Simulink
 models. This document describes the behavior of the `eTPU` block
 (`MaskType = s32k3_etpu`), the initialization pattern, and the
-external-config-tool dependencies. eTPU applies only to S32K3 only -- this block
-lives in `mbd_s32k3_cdd_library` and is S32K39x-specific.
+external-config-tool dependencies. Verified on S32K3 only -- this block
+lives in `mbd_s32k3_cdd_library` and is S32K3-specific.
 
 > **Tip -- start from a shipped example.** Open a shipped eTPU example
 > via [`opening-mbdt-example`](../../opening-mbdt-example/SKILL.md).
@@ -140,7 +140,7 @@ Code      : Etpu_Init(&Etpu_Config);
 
 AUTOSAR standard driver. `Etpu_Config` is emitted by the code-gen tool
 from the S32CT eTPU component. Priority and exact config symbol must be
-verified live via `get_mbdt_board_init(modelName)` -- do not carry them
+verified live via `mbdt_board_init('get', modelName)` -- do not carry them
 from memory. Optionally add `Etpu_Start` as a separate board-init entry
 or place it in the Initialize Function (see Sec.5).
 

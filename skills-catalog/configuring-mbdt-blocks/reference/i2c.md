@@ -471,7 +471,7 @@ Hardware wiring (user provides with jumpers):
 
 - **FreeMASTER `.pmpx` companion project** ships with each example and plots `master_send` / `slave_recv` / `master_recv` / `slave_send` / `versionInfo`.
 
-- **Cross-family portability:** the behavioral model (the `api_func` function set discovered live, single ISR callback, master-role-implicit) is expected to hold on other MBDT families. Board-init component name may differ (S32K3 uses `I2c`; other families may use `I2c_43_LPI2C` or similar). Discover live via `get_mbdt_board_init({model})`.
+- **Cross-family portability:** the behavioral model (the `api_func` function set discovered live, single ISR callback, master-role-implicit) is expected to hold on other MBDT families. Board-init component name may differ (S32K3 uses `I2c`; other families may use `I2c_43_LPI2C` or similar). Discover live via `mbdt_board_init('get', {model})`.
 
 
 ---

@@ -10,15 +10,10 @@
 # use the software.
 # manifest.yaml -- Tooling metadata for configuring-mbdt-blocks
 schema_version: 1
-
 license: LA_OPT_Online Code Hosting NXP_Software_License
-
 scope: nxp-mbdt-cross-platform
-
-version: "1.1.0"
-
+version: "1.2.0"
 matlab-release: ">=R2024b"
-
 requires-tools:
   # Primary surface: native Simulink get_param / set_param via evaluate_matlab_code.
   - evaluate_matlab_code
@@ -35,11 +30,10 @@ requires-tools:
   - nxp_s32ct_validate
   # model_edit is the fallback for structural edits (adding a block to the model).
   - model_edit
-  # get_mbdt_board_init / set_mbdt_board_init are used by the per-peripheral references
-  # (CAN, UART, I2C, LIN) to read and edit the board initialization sequence.
-  - get_mbdt_board_init
-  - set_mbdt_board_init
-
+  # mbdt_board_init is used by the per-peripheral references
+  # (CAN, UART, I2C, LIN) to read (action='get') and edit (action='set') the
+  # board initialization sequence.
+  - mbdt_board_init
 requires-skills:
   # building-simulink-models is the fallback when a block must be added
   # to the model (a structural edit), which uses model_edit.
@@ -51,7 +45,6 @@ requires-skills:
   - opening-mbdt-example
   - setting-mbdt-model-params
   - setting-mbdt-target-mcu
-
 reference-files:
   # Per-peripheral deep-dive references, loaded before configuring the
   # matching peripheral (see the References section of SKILL.md).
@@ -70,6 +63,7 @@ reference-files:
   - reference/fee.md
   - reference/mem.md
   - reference/mcl.md
+  - reference/ipcf.md
   - reference/isr.md
   - reference/memory.md
   - reference/reg.md
@@ -77,9 +71,6 @@ reference-files:
   - reference/rdc_checker.md
   - reference/etpu.md
   - reference/tpp.md
-  # Skeleton for authoring a new per-peripheral reference (see References section).
-  - reference/_template.md
-
 requires-products:
   - Simulink
   - Embedded Coder
@@ -87,6 +78,4 @@ requires-products:
   # resolves the family dynamically, so the product is named generically.
   # The Workflow's toolbox-installed check enforces it live.
   - NXP Model-Based Design Toolbox
-
-
 toolkit: mbdt-agentic-toolkit

@@ -865,7 +865,7 @@ Runtime
   FlexCAN 0 line 0, `FlexCAN4_0_IRQn` for FlexCAN 4 line 0, and so on.
 - **Board-init component name.** `Can_43_FLEXCAN` is FlexCAN-specific.
   Discover the exact component name live via
-  `get_mbdt_board_init({model})`.
+  `mbdt_board_init('get', {model})`.
 
 ---
 

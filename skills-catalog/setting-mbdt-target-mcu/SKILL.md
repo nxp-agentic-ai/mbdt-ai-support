@@ -4,7 +4,7 @@ description: "Use when the user asks to change, switch, select, set, or list the
 license: LA_OPT_Online Code Hosting NXP_Software_License
 metadata:
   author: NXP
-  version: "1.1.0"
+  version: "1.2.0"
   product: nxp-mbdt
   tags: '[mbdt, target-mcu, configuration-template]'
 ---
@@ -43,7 +43,7 @@ Use this skill whenever the user wants to:
 cells = mbd_s32k3.common.nxp.ui.getDefaultConfigurationTemplates();
 ```
 
-Replace `mbd_s32k3` with the platform the model targets. Each MCU appears as two rows: `... S32 Config Tool` and `... EB tresos`. Custom boards appear with a `Custom: ` prefix.
+Replace `mbd_s32k3` with the platform the model targets (`mbd_s32k5`, `mbd_s32m2`, `mbd_s32n`, `mbd_s32ze` ...). Each MCU appears as two rows: `... S32 Config Tool` and `... EB tresos`. Custom boards appear with a `Custom: ` prefix.
 
 ### 2. Apply a template
 
@@ -124,7 +124,7 @@ If anything goes wrong, the function errors loudly -- it never reports a mislead
 ## Guardrails
 
 - **Never fabricate values.** Do not invent, memorize, or guess device names, board names, processor names, block names, library paths, dropdown selections, peripheral names, or any other catalog entry. Always call `get_mbdt_toolbox(family, 'devices')` first and accept only entries it returns. If the discovery tool is unavailable, fall back to a generic tool (e.g. `evaluate_matlab_code` against the relevant `mbd_*` package) or ask the user -- never fabricate a value from memory.
-- **Never operate on a microcontroller without first verifying the MBDT family toolbox is installed.** Before any device-specific or board-specific action, call the MCP tool `detect_matlab_toolboxes` (or, as a MATLAB-side fallback, run `ver` with no arguments and inspect the `Name` field) and require an entry matching `Model-Based Design Toolbox for S32{family}...` (e.g. `Model-Based Design Toolbox for S32K3 Series`). A family identifier appearing on the `set_mbdt_device` enum is **not** proof of installation. `get_mbdt_toolbox` returning data is **not** proof of installation either -- it is known to fall back silently to a different family's catalog when the requested family is missing. If the toolbox is not installed, stop, report the missing toolbox by its product name (e.g. `Model-Based Design Toolbox for S32K3 Series`), and ask the user to install it or pick a family that is installed -- never fabricate a device name, never substitute a different family's catalog, never apply a board the platform doesn't expose.
+- **Never operate on a microcontroller without first verifying the MBDT family toolbox is installed.** Before any device-specific or board-specific action, call the MCP tool `detect_matlab_toolboxes` (or, as a MATLAB-side fallback, run `ver` with no arguments and inspect the `Name` field) and require an entry matching `Model-Based Design Toolbox for S32{family}...` (e.g. `Model-Based Design Toolbox for S32K3 Series`). A family identifier appearing on the `set_mbdt_device` enum is **not** proof of installation. `get_mbdt_toolbox` returning data is **not** proof of installation either -- it is known to fall back silently to a different family's catalog when the requested family is missing. If the toolbox is not installed, stop, report the missing toolbox by its product name (e.g. `Model-Based Design Toolbox for S32K5 Series`), and ask the user to install it or pick a family that is installed -- never fabricate a device name, never substitute a different family's catalog, never apply a board the platform doesn't expose.
 - **Never drive the template switch by hand instead of through `set_mbdt_device`.** Do not set the hardware type / configuration-tool parameters yourself, and do not `close`/`delete` the processor-changed `warndlg` manually. The programmatic combobox value does not sync the way a real user click does, and dismissing the modal too early aborts the caller before the hardware type is committed, leaving the model inconsistent. `set_mbdt_device` owns the switch, the dialog handling, and the in-memory-plus-on-disk verification -- it is the single entry point.
 
 ## Validation loop

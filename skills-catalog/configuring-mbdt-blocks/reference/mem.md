@@ -5,7 +5,8 @@ Retrieval-optimized reference for AI agents configuring the Mem
 model. Covers the `Mem` block (`MaskType = s32k3_mem`), the full
 `api_func` surface, resource enums (`memoryType`, `instance`,
 `hwSpecificService`), the job-queue / main-function polling pattern,
-and external-config-tool dependencies. Verified on S32K3.
+and external-config-tool dependencies. Verified on S32K3 (RTD,
+MATLAB R2026a).
 
 Mem is an **AUTOSAR-aligned memory abstraction driver**: it provides
 a uniform API for read, write, erase, and blank-check operations over
@@ -133,7 +134,7 @@ Read live; never enumerate from memory.
 
 ### 2.5 Port signatures per `api_func`
 
-Port data types verified live on S32K3.
+Port data types verified live on S32K3 (R2026a).
 **Always read live after setting `api_func`** -- ports change with function selection.
 
 | `api_func` | Inputs | Outputs |
@@ -196,7 +197,7 @@ Header    : #include "Mem_43_INFLS.h"
 Code      : Mem_Init(NULL);
 ```
 
-Verify Priority and header live via `get_mbdt_board_init(modelName)`.
+Verify Priority and header live via `mbdt_board_init('get', modelName)`.
 The board-init component name is `Mem_43_INFLS` (the S32CT `type_id`),
 not `Mem`. The C call itself is `Mem_Init(NULL)`.
 
@@ -347,7 +348,7 @@ via `Mem_GetJobResult`.
 
 - **S32K3:** Internal flash driver is `Mem_43_INFLS`. S32CT `type_id` =
   `Mem_43_INFLS`. `MaskType = s32k3_mem`. `memoryType` enum = `INFLS
-  (Internal Flash)`.
+  (Internal Flash)`. Verified live on S32K3 (R2026a).
 
 ---
 

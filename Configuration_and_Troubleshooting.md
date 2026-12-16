@@ -26,11 +26,11 @@ If any check fails, see [Troubleshooting](#troubleshooting).
 
 **Update:**
 - NXP MBDT AI Support: pull the latest changes (or download the latest release), then re-run `mbdt_ai_support_path` and the registration commands (README Steps 3-4).
-- MathWorks stack: re-run `setupAgenticToolkit("update")`.
+- MathWorks stack: run `agentic-toolkit-installer.exe install --skip-configure` (updates the toolkits without touching the agent configurations), then `agentic-toolkit-installer.exe status` to verify.
 
 **Uninstall:**
 - NXP MBDT AI Support: run `mbdt_ai_support_path("remove")`, then remove the registered MCP entry and the skills copies from your agent's own config / skills folder - there is no automated uninstall helper for these yet.
-- MathWorks stack: run `setupAgenticToolkit("uninstall")`.
+- MathWorks stack: run `agentic-toolkit-installer.exe uninstall`.
 
 ---
 ## `registerAgent` Reference
@@ -72,8 +72,8 @@ Optional parameters:
 
 | Symptom | Cause / Fix |
 | ------- | ----------- |
-| `setupAgenticToolkit` / `nxp.setup.*` functions unresolved right after installing or updating the add-on | Newly installed or updated add-on files can be staged under `...\MATLAB Add-Ons\setup_installer_staging@<version>\` and are not on the MATLAB path until MATLAB restarts. Restart MATLAB; if you cannot, `addpath` that staging folder manually as a workaround. |
-| `registerAgent` errors with `missingSetup` | `setupAgenticToolkit` is not on the MATLAB path. Install the MathWorks Agentic Toolkit Setup add-on first (README Step 1). |
+| `nxp.setup.*` functions unresolved right after installing or updating the add-on | Newly installed or updated add-on files can be staged under `...\MATLAB Add-Ons\setup_installer_staging@<version>\` and are not on the MATLAB path until MATLAB restarts. Restart MATLAB; if you cannot, `addpath` that staging folder manually as a workaround. |
+| `registerAgent` errors with `noInstaller` | The Agentic Toolkit Installer data (`state.yaml`) was not found. Run `agentic-toolkit-installer.exe install` first (README Step 1). |
 | `registerAgent` errors with `toolkitPathMissing` | The NXP MBDT AI Support is not on the MATLAB path. Run `mbdt_ai_support_path` first (README Step 2). |
 | `registerAgent` only printed a JSON snippet instead of writing config | Expected for every agent except `"goose"` - see [`registerAgent` Reference](#registeragent-reference). Paste the snippet into that agent's MCP config file. |
 | `registerSkills` throws `unknownAgent` | The value is not one of `claude` / `codex` / `copilot` / `goose` - see [`registerSkills` Reference](#registerskills-reference), or use `"location"` with an explicit folder. |

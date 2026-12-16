@@ -139,7 +139,7 @@ Code      : Rdc_Checker_Init(&Rdc_Checker_Config);
 
 AUTOSAR standard driver. `Rdc_Checker_Config` is emitted by the code-gen
 tool from Peripherals -> Rdc_Checker. Priority and exact config symbol
-must be verified live via `get_mbdt_board_init(modelName)` -- do not
+must be verified live via `mbdt_board_init('get', modelName)` -- do not
 carry them from memory.
 
 #### Expected generated C files

@@ -3,7 +3,7 @@
 Reference for adding FreeMASTER observability to any NXP MBDT model.
 Covers `FreeMASTER Config`, `FreeMASTER Recorder`, and `FreeMASTER
 Poll`. Cross-family (S32K3); enum labels
-differ per family.
+differ per family. Verified live on S32K3.
 
 ## The 4 FreeMASTER invariants
 

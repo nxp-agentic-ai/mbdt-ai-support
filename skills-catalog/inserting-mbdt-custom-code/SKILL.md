@@ -4,7 +4,7 @@ description: "Use when the user wants to add custom C source files, header searc
 license: LA_OPT_Online Code Hosting NXP_Software_License
 metadata:
   author: NXP
-  version: "1.1.0"
+  version: "1.2.0"
   product: nxp-mbdt
   tags: '[mbdt, custom-code, board-init, integration]'
 ---
@@ -13,7 +13,7 @@ metadata:
 
 Use this skill to integrate user-supplied or RTD C code into a Simulink model that targets any NXP MBDT platform, either through the Simulink Custom Code configuration pane, the MBDT Board Initialization sequence, or both.
 
-The governing principle is **live discovery, never memory**: toolbox availability comes from `detect_matlab_toolboxes`, current board-init components and their code come from `get_mbdt_board_init`, and current Custom Code pane values come from `get_param(modelName, fieldName)`. Writes use `set_param` (Custom Code pane) and `set_mbdt_board_init` (Board Init). All MATLAB calls run through the `evaluate_matlab_code` MCP tool.
+The governing principle is **live discovery, never memory**: toolbox availability comes from `detect_matlab_toolboxes`, current board-init components and their code come from `mbdt_board_init` with `action='get'`, and current Custom Code pane values come from `get_param(modelName, fieldName)`. Writes use `set_param` (Custom Code pane) and `mbdt_board_init` with `action='set'` (Board Init). `mbdt_board_init` takes positional arguments only, in the order `(action, modelName, componentName, detail, field, valueJson)`; fill unused slots with `''`. All other MATLAB calls run through the `evaluate_matlab_code` MCP tool.
 
 **Important -- two Custom Code panes exist in Simulink:**
 
@@ -45,7 +45,7 @@ For NXP MBDT embedded deployment the **Code Generation pane** parameters are the
 ### Step 1 -- Identify model and verify toolbox installation
 
 1. **Identify the model.** If unspecified, use the currently focused MBDT-targeted Simulink model. If multiple models are open, ask which one.
-2. **Confirm the model targets an MBDT platform.** Call `get_mbdt_board_init('{modelName}', 'none')`. If the call succeeds, note the `platform` field returned (e.g. `s32k3`) -- it is needed in the next step. If the call fails, handle by error type:
+2. **Confirm the model targets an MBDT platform.** Call `mbdt_board_init('get', '{modelName}', '', 'none')`. If the call succeeds, note the `platform` field returned (e.g. `s32k3`) -- it is needed in the next step. If the call fails, handle by error type:
    - `UnsupportedPlatform` or any error indicating the model is not MBDT-targeted: stop and report that this skill applies only to NXP MBDT models.
    - `MATLAB:UndefinedFunction` on the MBDT functions (the NXP MBDT AI Support is not on the MATLAB path or its MCP tools are not registered): stop and ask the user to complete the toolkit setup from the toolkit README (add it to the MATLAB path, register the MCP tools, restart the MATLAB MCP server). Do not run `mbdt_ai_support_path()` yourself, it modifies the saved MATLAB path.
    - `NamespaceMissing` (message contains `mbd_{family}.common.nxp` or similar): the MBDT toolbox for this model's platform is not on the path. Stop and instruct the user to install the matching MBDT toolbox. Skip sub-step 3 (it is unreachable).
@@ -129,12 +129,12 @@ Use absolute paths when the model may be opened from different working directori
 
 ### Step 5 (Path B or C) -- Read current Board Init sequence
 
-Call `get_mbdt_board_init('{modelName}', 'none')` to retrieve the live component sequence, including the `Code` content of each component, and confirm no `Custom` entry with the intended code already exists.
+Call `mbdt_board_init('get', '{modelName}', '', 'none')` to retrieve the live component sequence, including the `Code` content of each component, and confirm no `Custom` entry with the intended code already exists.
 
-`set_mbdt_board_init` with `field='Insert'` and `componentName='Custom'` **always appends** -- the tool performs no duplicate check for `Custom` entries. Re-running after a partial failure would create a second copy of the same init call. Before inserting, run the recipe below; if a match is found, skip the insert and report the existing component's Priority to the user:
+`mbdt_board_init('set', ...)` with `componentName='Custom'` and `field='Insert'` **always appends** -- the tool performs no duplicate check for `Custom` entries. Re-running after a partial failure would create a second copy of the same init call. Before inserting, run the recipe below; if a match is found, skip the insert and report the existing component's Priority to the user:
 
 ```matlab
-info = get_mbdt_board_init('{modelName}', 'none');
+info = mbdt_board_init('get', '{modelName}', '', 'none');
 newLines = {'{line1}', '{line2}'};          % the Code lines you intend to insert
 % Note: in a MATLAB string literal, a single quote must be doubled: 'It''s'.
 customIdx = find(strcmp({info.components.Name}, 'Custom'));
@@ -156,11 +156,11 @@ end
 
 ### Step 6 (Path B or C) -- Insert the Board Init component
 
-Call `set_mbdt_board_init` with `field='Insert'` and `componentName='Custom'`. Supply at minimum:
+Call `mbdt_board_init('set', '{modelName}', 'Custom', '', 'Insert', valueJson)`. The `valueJson` object supplies at minimum:
 
 - `Code`: a JSON array of C statement strings, one per line.
 - `Header`: a JSON array of header filenames required by the code (optional but recommended).
-- `Priority`: a number (lower = emitted earlier). Use the string `"Inf"` for a tail call after all catalog components (the most common case). For a call that must precede all active components, compute the priority from the live sequence -- see Defaults and Disambiguation. **Pass `"Inf"` as a JSON string, not as a JSON number** -- `jsonencode(Inf)` produces `null`; omitting `Priority` or passing `null` causes `set_mbdt_board_init` to default to `Inf`, but passing the explicit string `"Inf"` is unambiguous and recommended.
+- `Priority`: a number (lower = emitted earlier). Use the string `"Inf"` for a tail call after all catalog components (the most common case). For a call that must precede all active components, compute the priority from the live sequence -- see Defaults and Disambiguation. **Pass `"Inf"` as a JSON string, not as a JSON number** -- `jsonencode(Inf)` produces `null`; omitting `Priority` or passing `null` causes `mbdt_board_init` to default to `Inf`, but passing the explicit string `"Inf"` is unambiguous and recommended.
 
 The tool appends the component, re-sorts by priority, saves the model, and returns `insertedIndex`. Read that value to confirm placement.
 
@@ -175,12 +175,12 @@ After all writes, run the [Validation loop](#validation-loop) below. It is the s
 Run after all writes (Step 7).
 
 1. For each modified Custom Code pane field, call `get_param('{modelName}', '{field}')` and confirm the expected content is present and no prior content was lost.
-2. If a `Custom` Board Init component was inserted, call `get_mbdt_board_init('{modelName}', 'full')` and confirm that the entry at the `insertedIndex` returned by `set_mbdt_board_init` has `Enabled=true`, the expected `Priority`, and the expected `Code` and `Header` lines. (`'summary'` prints only line counts, not the code.)
-3. For Custom Code pane changes (Path A/C/D), call `save_system('{modelName}')` to persist them. Board Init changes are already saved by `set_mbdt_board_init`; a second `save_system` is harmless but not required.
+2. If a `Custom` Board Init component was inserted, call `mbdt_board_init('get', '{modelName}', '', 'full')` and confirm that the entry at the `insertedIndex` returned by `mbdt_board_init('set', ...)` has `Enabled=true`, the expected `Priority`, and the expected `Code` and `Header` lines. (`'summary'` prints only line counts, not the code.)
+3. For Custom Code pane changes (Path A/C/D), call `save_system('{modelName}')` to persist them. Board Init changes are already saved by `mbdt_board_init('set', ...)`; a second `save_system` is harmless but not required.
 4. Confirm `get_param('{modelName}', 'Dirty')` returns `'off'` after saving.
 5. Instruct the user to build the model and check for compile/link errors before declaring success. Static verification here cannot catch path issues or missing generated config units.
 
-**Error handling:** if any write or check fails, surface the error verbatim and stop. Do not retry, and do not substitute fabricated values, unless a step above documents a specific recovery. For `set_mbdt_board_init:*` errors (e.g. `VerifyFailed`), report the error and ask the user to inspect the model or the on-disk Board Init JSON.
+**Error handling:** if any write or check fails, surface the error verbatim and stop. Do not retry, and do not substitute fabricated values, unless a step above documents a specific recovery. For `mbdt_board_init:*` errors (e.g. `BadValue`, `UnknownComponent`, `NotInProject`), report the error verbatim and ask the user how to proceed.
 
 ## Defaults and Disambiguation
 
@@ -193,7 +193,7 @@ Run after all writes (Step 7).
 - **Priority for Board Init Custom components:** use `"Inf"` (as a string) for a tail call (after all catalog components -- this is the most common case). For a call that must precede all currently active components, read the live sequence and compute dynamically:
 
 ```matlab
-info = get_mbdt_board_init('{modelName}', 'none');
+info = mbdt_board_init('get', '{modelName}', '', 'none');
 enabled = info.components([info.components.Enabled]);
 p = [enabled.Priority];
 finite_p = p(isfinite(p));
@@ -209,7 +209,7 @@ Never hardcode `1`: it does not guarantee "before everything", because a catalog
 **Placement relative to a named component** (the usual case: the call depends on `Mcu`/clock/`Port` having run). Ask the user which component the call must follow if the order is not obvious; never guess a name.
 
 ```matlab
-info    = get_mbdt_board_init('{modelName}', 'none');
+info    = mbdt_board_init('get', '{modelName}', '', 'none');
 iAnchor = find(strcmp({info.components.Name}, '{AnchorComponent}'), 1);
 if isempty(iAnchor)
     error('Component not found in the live sequence -- stop and report; do not guess.');
@@ -322,9 +322,9 @@ if ~any(strcmp(tokens, item_norm))
 end
 ```
 
-**Insert a Custom Board Init component (via set_mbdt_board_init tool, not evaluate_matlab_code):**
+**Insert a Custom Board Init component (via the mbdt_board_init tool, not evaluate_matlab_code):**
 
-Use `set_mbdt_board_init` directly with `field='Insert'`, `componentName='Custom'`, and a `valueJson` object containing `Code`, `Header`, and `Priority`. Example for a tail call:
+Use `mbdt_board_init` directly with `action='set'`, `componentName='Custom'`, `field='Insert'`, and a `valueJson` object containing `Code`, `Header`, and `Priority` -- positionally, `mbdt_board_init('set', '{modelName}', 'Custom', '', 'Insert', valueJson)`. Example `valueJson` for a tail call:
 
 ```json
 {
@@ -349,28 +349,29 @@ save_system('{modelName}');
 | "Add folder path for RTD headers" | A | `set_param(m, 'CustomInclude', ...)` (plain folder path, no `-I`) |
 | "Include {my_driver.h} at the top of the generated C file" | A | `set_param(m, 'CustomSourceCode', '#include "{my_driver.h}"')` |
 | "Call {MyDriver_Init} at model init (not hardware startup)" | A | `set_param(m, 'CustomInitializer', '{MyDriver_Init}(...);')` |
-| "Call {function}_Init at board startup before the RTD drivers" | B | `set_mbdt_board_init`, Insert, Priority=computed `min(finite)-1` from live sequence. Placing a call at the very start precedes clock and port setup; use the anchor recipe when the call depends on them. |
-| "Add a custom board init call after all RTD inits" | B | `set_mbdt_board_init`, Insert, `valueJson.Priority="Inf"` (string) |
-| "Call {function}_Init after {Anchor}_Init" | B | `set_mbdt_board_init`, Insert, Priority computed with the anchor recipe |
+| "Call {function}_Init at board startup before the RTD drivers" | B | `mbdt_board_init` (action='set'), Insert, Priority=computed `min(finite)-1` from live sequence. Placing a call at the very start precedes clock and port setup; use the anchor recipe when the call depends on them. |
+| "Add a custom board init call after all RTD inits" | B | `mbdt_board_init` (action='set'), Insert, `valueJson.Priority="Inf"` (string) |
+| "Call {function}_Init after {Anchor}_Init" | B | `mbdt_board_init` (action='set'), Insert, Priority computed with the anchor recipe |
 | "Integrate my third-party RTD driver: add its .c/.h and call its Init at startup" | C | Path A (CustomSource + CustomInclude) then Path B (Board Init Insert) |
 | "My custom code must also run in normal/accelerator desktop simulation" | D | Path A first, then mirror to the `Sim*` counterparts (`SimUserSources`, `SimUserIncludeDirs`, `SimCustomSourceCode`, ...; see the mapping table in Step 4). SIL uses the Code Generation pane -- Path A/C is sufficient. |
 
 ## Guardrails
 
-- **Never fabricate component names, priorities, or RTD function signatures from memory.** Component names come from `get_mbdt_board_init` output; RTD function names come from the user or from the driver documentation. Do not guess.
+- **Never fabricate component names, priorities, or RTD function signatures from memory.** Component names come from `mbdt_board_init('get', ...)` output; RTD function names come from the user or from the driver documentation. Do not guess.
 - **Never include implementation code in this skill.** Do not synthesize, stub, or write RTD C function bodies or driver implementation code. If a required RTD function is missing from the build, the root cause is a config-tool-side problem (missing generated unit) or a missing source file -- not a model-side problem. Direct the user to open the external config tool (S32CT or EB tresos), run its validation, and read the actual errors. Use `opening-mbdt-config-tool` for that step.
 - **Never replace a non-empty Custom Code field with only the new content.** Always read first (`get_param`), then append idempotently, then write (`set_param`). Overwriting discards the user's existing custom code.
 - **Never write a `-I` prefix into `CustomInclude`.** The field expects plain **folder paths**. The compiler `-I` flag is added automatically by the build system. Writing `-I/path/to/headers` results in a double `-I` compiler argument and a failed build.
 - **Never write a `.h` file path to `CustomSource`.** `CustomSource` is for `.c` files only. Header folder paths go into `CustomInclude`; inline `#include` directives go into `CustomSourceCode`.
 - **Use element-wise duplicate detection when appending to list-of-paths fields.** A substring check (`contains`) would falsely match `'a.c'` inside `'data.c'`. Split on separators and use `strcmp` for element-wise comparison.
-- **Never hardcode `Priority=1`.** A catalog component may already hold that priority. Read the live sequence with `get_mbdt_board_init` and compute the desired priority relative to what is actually there.
-- **Verify toolbox installation before any write.** Step 1 must succeed first: `get_mbdt_board_init` returns without error and `detect_matlab_toolboxes` lists at least one `Model-Based Design Toolbox` entry. Stop and report on absence; never infer the platform from the model name.
+- **Never hardcode `Priority=1`.** A catalog component may already hold that priority. Read the live sequence with `mbdt_board_init('get', ...)` and compute the desired priority relative to what is actually there.
+- **Verify toolbox installation before any write.** Step 1 must succeed first: `mbdt_board_init('get', ...)` returns without error and `detect_matlab_toolboxes` lists at least one `Model-Based Design Toolbox` entry. Stop and report on absence; never infer the platform from the model name.
 - **Do not mix Path A and Path B semantics.** `CustomInitializer` is a Code Generation pane field; it runs in the generated code initialization function, covering both SIL execution and the embedded executable startup. The Board Init `Custom` component runs at hardware board startup inside `mbdt_board_init.c`. Both may be needed for a full embedded deployment (Path C), but they are not the same call site. For normal-mode or accelerator-mode desktop simulation only, use Path D (Simulation Target pane).
-- **Do not bypass `set_mbdt_board_init` for Board Init writes.** Never call `nxp.settings.*` or `codertarget.data.setParameterValue` from `evaluate_matlab_code` for the write side. The tool handles platform detection, two-layer persistence, and on-disk verification.
+- **Do not bypass `mbdt_board_init` for Board Init writes.** Never call `nxp.settings.*` or `codertarget.data.setParameterValue` from `evaluate_matlab_code` for the write side. The tool handles platform detection, two-layer persistence, canonical re-sorting, and saving the model.
+- **Pass `mbdt_board_init` arguments positionally.** Name-Value syntax (e.g. `'detail','none'`) is not accepted. Fill unused slots with `''`.
 
 ## References
 
-- `get_mbdt_board_init` -- MCP tool that returns the live Board Init sequence with auto-detected platform. Use `detail='none'` for the duplicate-check recipe in Step 5; use `detail='full'` in the Validation loop (Step 7) to verify the inserted component's Code and Header lines.
-- `set_mbdt_board_init` -- MCP tool that inserts, edits, and saves Board Init components. Use with `field='Insert'` and `componentName='Custom'` for this skill's Path B/C. Pass `Priority` as the string `"Inf"` when a tail call is needed.
+- `mbdt_board_init` -- MCP tool for the Board Init sequence; positional signature `(action, modelName, componentName, detail, field, valueJson)`. `action='get'` returns the live sequence with auto-detected platform: use `detail='none'` for the duplicate-check recipe in Step 5 and `detail='full'` in the Validation loop (Step 7) to verify the inserted component's Code and Header lines.
+  `action='set'` inserts, edits, and saves components: use `componentName='Custom'`, `field='Insert'` for this skill's Path B/C, and pass `Priority` as the string `"Inf"` when a tail call is needed.
 - `detect_matlab_toolboxes` -- MCP tool that returns installed MATLAB toolboxes. Read in Step 1 to verify the target MBDT toolbox is installed.
 - `editing-mbdt-board-init` -- the companion skill for editing Code, Header, Priority, or Enabled on an existing named catalog component. Use that skill when modifying `Mcu`, `Port`, `Adc`, etc.; use this skill to insert a new `Custom` entry.

@@ -5,7 +5,7 @@ Retrieval-optimized reference for AI agents configuring the
 model. Covers `MaskType = s32k3_isr_handler`, the `irqGroup` / `irqHandlers`
 enums, the simulation-mode flag, the callback string pattern, and the
 relationship between this block and every peripheral that exposes interrupt
-handlers. Verified on S32K3.
+handlers. Verified on S32K3 (RTD, MATLAB R2026a).
 
 The `Hardware_Interrupt_Handler` block is the **single gateway through which
 interrupt service routines (ISRs) are registered and invoked in MBDT
@@ -269,7 +269,7 @@ set_param(blk, 'irqHandlers', 'IPC_SHM_ISR');  % read live
 
 - **S32K3:** `irqGroup` values cover `Adc|Can|Fee|Gpt|I2c|Icu|Ipcf|Mcl|Mem|MotorControl|Pwm|Spi|Uart`.
   `MaskType = s32k3_isr_handler`. ISR names follow the RTD naming convention
-  (e.g. `ADC_0_ISR`, `LPUART_0_TX_ISR`).
+  (e.g. `ADC_0_ISR`, `LPUART_0_TX_ISR`). Verified live on S32K3 (R2026a).
 
 ---
 

@@ -4,7 +4,7 @@ description: "Use when the user wants to open, launch, start, or invoke the exte
 license: LA_OPT_Online Code Hosting NXP_Software_License
 metadata:
   author: NXP
-  version: "1.1.0"
+  version: "1.2.0"
   product: nxp-mbdt
   tags: '[mbdt, config-tool, s32ct, tresos]'
 ---
@@ -13,7 +13,7 @@ metadata:
 
 Use this skill to launch the **external configuration tool** that is paired with a Simulink model targeting any NXP MBDT platform, with the model's *per-project* configuration already loaded -- exactly as if the user had clicked the **Open** / **Configure** button under *Configuration Parameters -> Hardware Implementation -> Target hardware resources*.
 
-The skill is **platform-agnostic**: it works with every NXP MBDT toolbox installed on the machine (e.g. `Model-Based Design Toolbox for S32K3 Series`, `... for S32M2xx Series`, `... for S32ZE Series`, ...). It detects the active platform from the model's coder target at runtime; you do **not** hard-code the platform.
+The skill is **platform-agnostic**: it works with every NXP MBDT toolbox installed on the machine (e.g. `Model-Based Design Toolbox for S32K3 Series`). It detects the active platform from the model's coder target at runtime; you do **not** hard-code the platform.
 
 The tool launched is chosen automatically based on the model's `Configuration_tool` setting:
 
@@ -162,7 +162,7 @@ end
 
 ## Guardrails
 
-- **Never operate on a microcontroller without first verifying the MBDT family toolbox is installed.** Before opening the config tool for a given platform, call the MCP tool `detect_matlab_toolboxes` (or, as a MATLAB-side fallback, run `ver` with no arguments and inspect the `Name` field) and require an entry matching `Model-Based Design Toolbox for S32{family}...` (e.g. `Model-Based Design Toolbox for S32K3 Series`). The `HardwareBoard` parameter or an `mbd_*` package being on the path is **not** proof of installation. If the toolbox is not installed, stop, report the missing toolbox by its product name (e.g. `Model-Based Design Toolbox for S32K3 Series`), and ask the user to install it -- never fabricate a tool location, never substitute a different family's helper.
+- **Never operate on a microcontroller without first verifying the MBDT family toolbox is installed.** Before opening the config tool for a given platform, call the MCP tool `detect_matlab_toolboxes` (or, as a MATLAB-side fallback, run `ver` with no arguments and inspect the `Name` field) and require an entry matching `Model-Based Design Toolbox for S32{family}...` (e.g. `Model-Based Design Toolbox for S32K3 Series`). The `HardwareBoard` parameter or an `mbd_*` package being on the path is **not** proof of installation. If the toolbox is not installed, stop, report the missing toolbox by its product name and ask the user to install it -- never fabricate a tool location, never substitute a different family's helper.
 - **Always go through `mbd_{platform}.common.nxp.utils.open_config_tool`** (or its inner `s32ct.open_tool` / `ebt.open_tool`). Never call `tools.exe` directly with hand-built command lines -- you'd skip project regeneration, the *"already open"* check, and the HTTP focus call.
 - **Detect the platform at runtime.** Do not hard-code `s32k3`. Probe the available `mbd_*` packages and pick the one whose helper exists, or use the model's `HardwareBoard` to choose.
 - **Always set `CurrentSystem` to the target model** before the call. The helper inspects `gcs` and silently no-ops on library blocks.
